@@ -124,3 +124,6 @@ app.include_router(router)
 
 from growth import router as growth_router
 app.include_router(growth_router)
+
+from workspace import router as workspace_router
+app.include_router(workspace_router)

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Cases, YouTube } from "./work";
 import { Growth } from "./growth";
+import { Workspace } from "./workspace";
 
 async function api(path, body) {
   const r = await fetch("/api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -57,9 +58,10 @@ function Shell({ nav, logout, children }) {
 
 function Dashboard({ user, logout }) {
   return (
-    <Shell nav={[["YouTube", "youtube"], ["Growth plan", "growth"], ["Reviews and strikes", "requests"]]} logout={logout}>
+    <Shell nav={[["Media library", "media"], ["Performance reports", "performance"], ["YouTube", "youtube"], ["Growth plan", "growth"], ["Reviews and strikes", "requests"]]} logout={logout}>
       <h1>Dashboard</h1>
       <p>{user.email}, {user.credits} review credit{user.credits === 1 ? "" : "s"}</p>
+      <Workspace />
       <YouTube />
       <Growth />
       <Cases />
@@ -74,7 +76,7 @@ function Admin({ logout }) {
   useEffect(() => { load(); }, []);
   const change = (id, body) => api("admin/creators/" + id, body).then(load).catch((x) => setError(x.message));
   return (
-    <Shell nav={[["Creators", "creators"], ["Growth plan", "growth"], ["Requests", "requests"]]} logout={logout}>
+    <Shell nav={[["Admin workspace", "workspace-admin"], ["Creator videos", "media"], ["Performance reports", "performance"], ["Creators", "creators"], ["Growth plan", "growth"], ["Requests", "requests"]]} logout={logout}>
       <h1 id="creators">Creators</h1>
       <p>{list.length} signed up, {list.filter((c) => c.blocked).length} blocked</p>
       {error && <p role="alert" className="error">{error}</p>}
@@ -88,6 +90,7 @@ function Admin({ logout }) {
           </div>
         </div>
       ))}
+    <Workspace isAdmin />
     <Growth isAdmin />
     <Cases isAdmin />
     </Shell>

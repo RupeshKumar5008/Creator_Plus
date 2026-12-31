@@ -22,3 +22,11 @@ YOUTUBE_API_KEY=your-key before the uvicorn command.
 Uploaded files are saved in backend/uploads (set UPLOAD_DIR to a persistent disk when online).
 
 AI drafts: add ANTHROPIC_API_KEY=your-key before the uvicorn command (paid API).
+
+## Creator workspace
+
+The Media library accepts MP4, MOV and WebM uploads up to 100 MB. Files are stored in CreatorPulse for preview. Social publishing is not connected.
+
+Performance reports accepts CSV or PDF files up to 10 MB. Download the CSV template in the dashboard. Required columns are date, title and views. Optional columns are impressions, ctr (percentage) and avg_seconds. CSV uploads show totals, comparisons, charts and the original data. PDF uploads are available as attachments.
+
+Administrators can open Admin workspace to review creator videos and reports. The existing creator management, growth plan and request sections remain available.
