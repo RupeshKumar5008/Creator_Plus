@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Cases, YouTube } from "./work";
 import { Growth } from "./growth";
 import { Workspace } from "./workspace";
+import { Activity, Creators } from "./admin";
 
 async function api(path, body) {
   const r = await fetch("/api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -17,7 +18,7 @@ export default function Page() {
   if (user === undefined) return <p className="center">Loading…</p>;
   if (!user) return <Auth onDone={setUser} />;
   const logout = () => api("logout", {}).then(() => setUser(null));
-  return user.role === "admin" ? <Admin logout={logout} /> : <Dashboard user={user} logout={logout} />;
+  return user.role === "admin" ? <Admin user={user} logout={logout} /> : <Dashboard user={user} logout={logout} />;
 }
 
 function Auth({ onDone }) {
@@ -43,56 +44,41 @@ function Auth({ onDone }) {
   );
 }
 
-function Shell({ nav, logout, children }) {
+function Shell({ tabs, user, logout }) {
+  const [active, setActive] = useState(tabs[0][0]);
   return (
     <div className="shell">
       <aside>
-        <strong>CreatorPulse</strong>
-        {nav.map(([name, id]) => <a key={id} href={"#" + id}>{name}</a>)}
-        <button onClick={logout}>Log out</button>
+        <div className="brand">
+          <svg viewBox="0 0 40 24" aria-hidden="true"><path d="M1 13h9l4-10 7 18 5-12 3 4h10" /></svg>
+          CreatorPulse
+        </div>
+        <nav>{tabs.map(([name]) => <button key={name} aria-current={active === name ? "page" : undefined} onClick={() => setActive(name)}>{name}</button>)}</nav>
+        <div className="who">{user.email}<button onClick={logout}>Log out</button></div>
       </aside>
-      <main>{children}</main>
+      <main>
+        <h1>{active}</h1>
+        {tabs.find(([name]) => name === active)[1]}
+      </main>
     </div>
   );
 }
 
 function Dashboard({ user, logout }) {
-  return (
-    <Shell nav={[["Media library", "media"], ["Performance reports", "performance"], ["YouTube", "youtube"], ["Growth plan", "growth"], ["Reviews and strikes", "requests"]]} logout={logout}>
-      <h1>Dashboard</h1>
-      <p>{user.email}, {user.credits} review credit{user.credits === 1 ? "" : "s"}</p>
-      <Workspace />
-      <YouTube />
-      <Growth />
-      <Cases />
-    </Shell>
-  );
+  return <Shell user={user} logout={logout} tabs={[
+    ["Growth plan", <><p>{user.credits} review credit{user.credits === 1 ? "" : "s"} available</p><Growth /></>],
+    ["Videos and reports", <Workspace />],
+    ["Reviews and strikes", <Cases />],
+    ["YouTube", <YouTube />],
+  ]} />;
 }
 
-function Admin({ logout }) {
-  const [list, setList] = useState([]);
-  const [error, setError] = useState("");
-  const load = () => api("admin/creators").then(setList).catch((x) => setError(x.message));
-  useEffect(() => { load(); }, []);
-  const change = (id, body) => api("admin/creators/" + id, body).then(load).catch((x) => setError(x.message));
-  return (
-    <Shell nav={[["Admin workspace", "workspace-admin"], ["Creator videos", "media"], ["Performance reports", "performance"], ["Creators", "creators"], ["Growth plan", "growth"], ["Requests", "requests"]]} logout={logout}>
-      <h1 id="creators">Creators</h1>
-      <p>{list.length} signed up, {list.filter((c) => c.blocked).length} blocked</p>
-      {error && <p role="alert" className="error">{error}</p>}
-      {!list.length && <p>No creators yet. New signups appear here.</p>}
-      {list.map((c) => (
-        <div className="card creator" key={c.id}>
-          <div>{c.email}<small>{c.credits} credits{c.blocked ? ", blocked" : ""}</small></div>
-          <div className="row">
-            <button onClick={() => change(c.id, { add_credits: 1 })}>Add 1 credit</button>
-            <button onClick={() => change(c.id, { blocked: !c.blocked })}>{c.blocked ? "Unblock" : "Block"}</button>
-          </div>
-        </div>
-      ))}
-    <Workspace isAdmin />
-    <Growth isAdmin />
-    <Cases isAdmin />
-    </Shell>
-  );
+function Admin({ user, logout }) {
+  return <Shell user={user} logout={logout} tabs={[
+    ["Creators", <Creators />],
+    ["Reviews and strikes", <Cases isAdmin />],
+    ["Growth plans", <Growth isAdmin />],
+    ["Videos and reports", <Workspace isAdmin />],
+    ["Activity", <Activity />],
+  ]} />;
 }
