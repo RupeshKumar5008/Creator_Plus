@@ -58,3 +58,4 @@ main { padding:32px; max-width:1000px; }
 .badge { color:#d1432b; font-weight:600; } .danger { color:#d1432b; border-color:#d1432b; }
 .tools { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
 @media (max-width:640px) { aside { position:static; height:auto; gap:10px; } nav { flex-direction:row; overflow-x:auto; width:100%; } nav button { white-space:nowrap; } .who { margin:0; } main { padding:16px; } }
+table { border-collapse:collapse; width:100%; } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); } .tablewrap { overflow-x:auto; }

@@ -65,3 +65,22 @@ export function Activity() {
     </section>
   );
 }
+
+export function Account() {
+  const [msg, setMsg] = useState("");
+  function save(e) {
+    e.preventDefault();
+    const form = e.target;
+    call("/api/account/password", Object.fromEntries(new FormData(form)))
+      .then(() => { form.reset(); setMsg("Password changed"); })
+      .catch((x) => setMsg(x.message));
+  }
+  return (
+    <form className="card form" onSubmit={save}>
+      <label>Current password<input name="old" type="password" required /></label>
+      <label>New password (8 or more characters)<input name="new" type="password" minLength={8} required /></label>
+      <button className="primary">Change password</button>
+      <p role="status">{msg}</p>
+    </form>
+  );
+}

@@ -4,7 +4,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, select, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
-engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///creatorpulse.db"))
+url = os.getenv("DATABASE_URL", "sqlite:///creatorpulse.db")
+if url.startswith(("postgres://", "postgresql://")):
+    url = "postgresql+psycopg://" + url.split("://", 1)[1]
+engine = create_engine(url)
 
 class Base(DeclarativeBase): pass
 
@@ -130,3 +133,12 @@ app.include_router(workspace_router)
 
 from manage import router as manage_router
 app.include_router(manage_router)
+from manage import account as account_router
+app.include_router(account_router)
+from insights import router as insights_router
+app.include_router(insights_router)
+from more import router as more_router
+app.include_router(more_router)
+
+from monthly_report import router as monthly_report_router
+app.include_router(monthly_report_router)

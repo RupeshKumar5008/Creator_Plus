@@ -5,7 +5,7 @@ from urllib.request import urlopen
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update, Text
+from sqlalchemy import inspect, select, text, update, Text
 from sqlalchemy.orm import Mapped, Session, mapped_column
 from main import Base, User, admin, current, db, engine
 
@@ -23,23 +23,28 @@ class Case(Base):
     status: Mapped[str] = mapped_column(default="Received")
     reply: Mapped[str] = mapped_column(Text, default="")
     created: Mapped[float] = mapped_column(default=time.time)
+    deadline: Mapped[str] = mapped_column(default="")
 
 Base.metadata.create_all(engine)
+if "deadline" not in [c["name"] for c in inspect(engine).get_columns("cases")]:
+    with engine.begin() as con:
+        con.execute(text("ALTER TABLE cases ADD COLUMN deadline VARCHAR DEFAULT ''"))
 
 def show(c, s):
     return {"id": c.id, "kind": c.kind, "platform": c.platform, "details": c.details, "file": bool(c.file),
-            "status": c.status, "reply": c.reply, "email": s.get(User, c.user_id).email}
+            "status": c.status, "deadline": c.deadline, "reply": c.reply, "email": s.get(User, c.user_id).email}
 
 @router.get("/cases")
 def cases(user: User = Depends(current), s: Session = Depends(db)):
     q = select(Case).order_by(Case.id.desc())
     if user.role != "admin":
         q = q.where(Case.user_id == user.id)
-    return [show(c, s) for c in s.scalars(q)]
+    urgent = lambda c: (c.status in ("Resolved", "Rejected") or not c.deadline, c.deadline)
+    return [show(c, s) for c in sorted(s.scalars(q), key=urgent)]
 
 @router.post("/cases")
 def create(kind: str = Form(pattern="^(review|strike)$"), platform: str = Form(pattern="^(YouTube|Instagram|Facebook)$"),
-           details: str = Form(min_length=5, max_length=3000), file: UploadFile | None = File(None),
+           details: str = Form(min_length=5, max_length=3000), file: UploadFile | None = File(None), deadline: str = Form("", max_length=10),
            user: User = Depends(current), s: Session = Depends(db)):
     if user.role != "creator":
         raise HTTPException(403, "Only creators can send requests")
@@ -60,7 +65,7 @@ def create(kind: str = Form(pattern="^(review|strike)$"), platform: str = Form(p
             raise HTTPException(400, "You have no review credits left")
     if name:
         (UPLOADS / name).write_bytes(data)
-    s.add(Case(user_id=user.id, kind=kind, platform=platform, details=details, file=name)); s.commit()
+    s.add(Case(user_id=user.id, kind=kind, platform=platform, details=details, file=name, deadline=deadline if kind == "strike" else "")); s.commit()
     return {}
 
 @router.get("/cases/{cid}/file")

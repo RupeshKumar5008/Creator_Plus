@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { Cases, YouTube } from "./work";
 import { Growth } from "./growth";
 import { Workspace } from "./workspace";
-import { Activity, Creators } from "./admin";
+import { Progress } from "./insights";
+import { Monthly, Profile, Updates } from "./more";
+import { Account, Activity, Creators } from "./admin";
 
 async function api(path, body) {
   const r = await fetch("/api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
@@ -69,7 +71,12 @@ function Dashboard({ user, logout }) {
     ["Growth plan", <><p>{user.credits} review credit{user.credits === 1 ? "" : "s"} available</p><Growth /></>],
     ["Videos and reports", <Workspace />],
     ["Reviews and strikes", <Cases />],
+    ["Progress", <Progress />],
     ["YouTube", <YouTube />],
+    ["Updates", <Updates />],
+    ["Profile", <Profile />],
+    ["Monthly report", <Monthly />],
+    ["Account", <Account />],
   ]} />;
 }
 
@@ -79,6 +86,9 @@ function Admin({ user, logout }) {
     ["Reviews and strikes", <Cases isAdmin />],
     ["Growth plans", <Growth isAdmin />],
     ["Videos and reports", <Workspace isAdmin />],
+    ["Progress", <Progress isAdmin />],
+    ["Profiles and reports", <Monthly />],
     ["Activity", <Activity />],
+    ["Account", <Account />],
   ]} />;
 }

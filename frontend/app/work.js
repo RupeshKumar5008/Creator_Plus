@@ -55,6 +55,7 @@ export function Cases({ isAdmin }) {
         <label>Platform<select name="platform"><option>YouTube</option><option>Instagram</option><option>Facebook</option></select></label>
         <label>{kind === "review" ? "Caption and goal" : "What happened, and the appeal deadline"}<textarea name="details" minLength={5} rows={4} required /></label>
         <label>{kind === "review" ? "Video (under 100 MB)" : "Screenshot of the notice (optional)"}<input type="file" name="file" required={kind === "review"} /></label>
+        {kind === "strike" && <label>Appeal deadline (if the notice shows one)<input type="date" name="deadline" /></label>}
         <button className="primary">Send request</button>
       </form>}
       <p role="status">{msg}</p>
@@ -62,6 +63,7 @@ export function Cases({ isAdmin }) {
       {list.map((c) => <div className="card" key={c.id}>
         <b>{c.kind === "review" ? "Video review" : "Strike help"}, {c.platform}: {c.status}</b>
         {isAdmin && <p>{c.email}</p>}
+        {c.deadline && <p className="error">Appeal by {c.deadline}</p>}
         <p className="pre">{c.details}</p>
         {c.file && <a href={`/api/cases/${c.id}/file`} target="_blank">Open file</a>}
         {isAdmin ? <form className="form" onSubmit={(e) => reply(e, c.id)}>

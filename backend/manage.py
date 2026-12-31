@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
-from main import Base, Login, User, admin, db, engine, hash_password
+from main import Base, Login, User, admin, current, db, engine, hash_password
 from extra import Case
 from growth import Tip
 
@@ -49,4 +49,18 @@ def act(uid: int, a: Action, me: User = Depends(admin), s: Session = Depends(db)
         s.execute(delete(Login).where(Login.user_id == u.id))
     if done:
         s.add(Log(text=f"{me.email}: {', '.join(done)} for {u.email}")); s.commit()
+    return {}
+
+account = APIRouter(prefix="/api/account")
+
+class Passwords(BaseModel):
+    old: str = Field(max_length=100)
+    new: str = Field(min_length=8, max_length=100)
+
+@account.post("/password")
+def change_password(p: Passwords, user: User = Depends(current), s: Session = Depends(db)):
+    if hash_password(p.old, user.password.split("$")[0]) != user.password:
+        raise HTTPException(400, "Your current password is wrong")
+    user.password = hash_password(p.new)
+    s.commit()
     return {}
